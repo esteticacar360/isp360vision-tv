@@ -1,0 +1,63 @@
+{
+  "name": "Gerar APK",
+  "permissions": {
+    "contents": "write"
+  },
+  "jobs": {
+    "apk": {
+      "runs-on": "ubuntu-latest",
+      "steps": [
+        {
+          "uses": "actions/checkout@v4"
+        },
+        {
+          "uses": "actions/setup-java@v4",
+          "with": {
+            "distribution": "temurin",
+            "java-version": "17"
+          }
+        },
+        {
+          "uses": "gradle/actions/setup-gradle@v4",
+          "with": {
+            "gradle-version": "8.9"
+          }
+        },
+        {
+          "name": "Monta ícone e banner",
+          "run": "mkdir -p app/src/main/res/drawable-nodpi && base64 -d icones/banner.b64 > app/src/main/res/drawable-nodpi/banner.png && base64 -d icones/ic_icone.b64 > app/src/main/res/drawable-nodpi/ic_icone.png"
+        },
+        {
+          "name": "Monta o APK",
+          "run": "gradle assembleRelease --no-daemon --stacktrace"
+        },
+        {
+          "name": "Renomeia",
+          "run": "cp app/build/outputs/apk/release/app-release.apk ISP360Vision-TV.apk"
+        },
+        {
+          "name": "Guarda o APK (para baixar pela aba Actions)",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "ISP360Vision-TV",
+            "path": "ISP360Vision-TV.apk"
+          }
+        },
+        {
+          "name": "Publica para baixar direto no TV Box",
+          "uses": "softprops/action-gh-release@v2",
+          "with": {
+            "tag_name": "v${{ github.run_number }}",
+            "name": "ISP360Vision TV v${{ github.run_number }}",
+            "files": "ISP360Vision-TV.apk",
+            "make_latest": true
+          }
+        }
+      ]
+    }
+  },
+  "on": {
+    "push": null,
+    "workflow_dispatch": null
+  }
+}
